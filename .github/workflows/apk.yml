@@ -1,0 +1,19 @@
+name: Gerar APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -oq caderneta-android.zip -d projeto
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - run: gradle assembleRelease --no-daemon
+        working-directory: projeto
+      - run: cp projeto/app/build/outputs/apk/release/app-release.apk Caderneta.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: Caderneta, path: Caderneta.apk }
